@@ -31,5 +31,6 @@
   "defaultTheme": "tron",
   "isKilometer": true,
   "weatherData": "cloud",
+  "weatherUseVisitorLocation": false,
   "hideDate": false
 }

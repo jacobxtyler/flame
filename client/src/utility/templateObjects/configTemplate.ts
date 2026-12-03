@@ -34,5 +34,6 @@ export const configTemplate: Config = {
   defaultTheme: 'tron',
   isKilometer: true,
   weatherData: 'cloud',
+  weatherUseVisitorLocation: false,
   hideDate: false,
 };

@@ -218,6 +218,8 @@ For list of supported search engines, shortcuts and more about searching functio
 2. Get lat/long for your location. You can get them from [latlong.net](https://www.latlong.net/convert-address-to-lat-long.html).
 3. Enter and save data. Weather widget will now update and should be visible on Home page.
 
+Optional: set **Use visitor's browser location** to _Yes_ in Settings > Weather so each visitor sees weather for their own location. This needs HTTPS (or `localhost`) and the visitor's permission. If the browser denies or cannot provide a location, the widget shows weather for the lat/long above. Visitor locations are rounded to about 1 km, cached for 15 minutes, and not stored.
+
 ### Docker integration
 
 In order to use the Docker integration, each container must have the following labels:

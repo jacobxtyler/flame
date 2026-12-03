@@ -23,6 +23,7 @@ export const weatherSettingsTemplate: WeatherForm = {
   long: 0,
   isCelsius: true,
   weatherData: 'cloud',
+  weatherUseVisitorLocation: false,
 };
 
 export const generalSettingsTemplate: GeneralForm = {
