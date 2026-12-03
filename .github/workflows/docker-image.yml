@@ -17,11 +17,14 @@ jobs:
         
       - name: Prepare
         id: prep
+        env:
+          HEAD_REF: ${{ github.head_ref }}
         run: |
           DOCKER_IMAGE=ghcr.io/${{ github.repository }}
           VERSION=latest
-          if [[ '${{ github.head_ref }}' != '' ]]; then
-            VERSION=${{github.head_ref}}
+          if [[ -n "${HEAD_REF}" ]]; then
+            # Branch names may contain "/" which is not valid in an image tag
+            VERSION="${HEAD_REF//\//-}"
           fi
           TAGS="${DOCKER_IMAGE}:${VERSION},${DOCKER_IMAGE}:${{ steps.date.outputs.date }}"
           echo ${TAGS}
@@ -44,6 +47,6 @@ jobs:
         uses: docker/build-push-action@v6
         with:
           context: .
-          file: ./.docker/Dockerfile
+          file: ./Dockerfile
           push: true
           tags: ${{ steps.prep.outputs.tags }}
