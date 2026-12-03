@@ -6,6 +6,7 @@ export interface WeatherForm {
   long: number;
   isCelsius: boolean;
   weatherData: WeatherData;
+  weatherUseVisitorLocation: boolean;
 }
 
 export interface GeneralForm {

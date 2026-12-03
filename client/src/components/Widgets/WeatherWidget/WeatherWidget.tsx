@@ -1,5 +1,5 @@
 import axios from 'axios';
-import { Fragment, useEffect, useState } from 'react';
+import { Fragment, useEffect, useRef, useState } from 'react';
 import { useSelector } from 'react-redux';
 
 import { ApiResponse, Weather } from '../../../interfaces';
@@ -19,6 +19,11 @@ export const WeatherWidget = (): JSX.Element => {
 
   const [weather, setWeather] = useState<Weather>(weatherTemplate);
   const [isLoading, setIsLoading] = useState(true);
+
+  // True while showing this visitor's own weather. A ref so the WebSocket
+  // handler (created once) always sees the current value.
+  const visitorActive = useRef(false);
+  const useVisitorLocation = config.weatherUseVisitorLocation;
 
   // Initial request to get data
   useEffect(() => {
@@ -43,14 +48,64 @@ export const WeatherWidget = (): JSX.Element => {
 
     webSocketClient.onmessage = (e) => {
       const data = JSON.parse(e.data);
-      setWeather({
-        ...weather,
+      // Shared weather pushes must not overwrite the visitor's weather
+      if (visitorActive.current) return;
+
+      setWeather((prev) => ({
+        ...prev,
         ...data,
-      });
+      }));
     };
 
     return () => webSocketClient.close();
   }, []);
+
+  // Optional: weather for the visitor's own browser location
+  useEffect(() => {
+    if (
+      !useVisitorLocation ||
+      !window.isSecureContext ||
+      !('geolocation' in window.navigator)
+    ) {
+      visitorActive.current = false;
+      return;
+    }
+
+    let cancelled = false;
+
+    const fallBack = () => {
+      if (!cancelled) visitorActive.current = false;
+    };
+
+    const fetchVisitorWeather = () => {
+      window.navigator.geolocation.getCurrentPosition(
+        ({ coords: { latitude, longitude } }) => {
+          axios
+            .get<ApiResponse<Weather>>('/api/weather/at', {
+              params: { lat: latitude, long: longitude },
+            })
+            .then((res) => {
+              if (cancelled) return;
+              visitorActive.current = true;
+              // Not a database row, so give it a positive id to render
+              setWeather((prev) => ({ ...prev, ...res.data.data, id: 1 }));
+            })
+            .catch(fallBack);
+        },
+        fallBack,
+        { timeout: 10000, maximumAge: 600000 }
+      );
+    };
+
+    fetchVisitorWeather();
+    const interval = setInterval(fetchVisitorWeather, 15 * 60 * 1000);
+
+    return () => {
+      cancelled = true;
+      visitorActive.current = false;
+      clearInterval(interval);
+    };
+  }, [useVisitorLocation]);
 
   return (
     <div className={classes.WeatherWidget}>

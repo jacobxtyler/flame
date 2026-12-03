@@ -1,5 +1,11 @@
 import axios from 'axios';
-import { ChangeEvent, FormEvent, useEffect, useState } from 'react';
+import {
+  ChangeEvent,
+  FormEvent,
+  MouseEvent,
+  useEffect,
+  useState,
+} from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { bindActionCreators } from 'redux';
 
@@ -61,7 +67,7 @@ export const WeatherSettings = (): JSX.Element => {
       .catch((err) => {
         createNotification({
           title: 'Error',
-          message: err.response.data.error,
+          message: err.response?.data?.error ?? 'Failed to update weather',
         });
       });
   };
@@ -80,15 +86,42 @@ export const WeatherSettings = (): JSX.Element => {
   };
 
   // Get user location
-  const getLocation = () => {
+  const getLocation = (e: MouseEvent) => {
+    e.preventDefault();
+
+    if (!window.isSecureContext || !('geolocation' in window.navigator)) {
+      createNotification({
+        title: 'Error',
+        message:
+          'Browser location needs HTTPS or localhost. Enter coordinates manually.',
+      });
+      return;
+    }
+
     window.navigator.geolocation.getCurrentPosition(
       ({ coords: { latitude, longitude } }) => {
-        setFormData({
-          ...formData,
-          lat: latitude,
-          long: longitude,
+        setFormData((prev) => ({
+          ...prev,
+          lat: Math.round(latitude * 10000) / 10000,
+          long: Math.round(longitude * 10000) / 10000,
+        }));
+        createNotification({
+          title: 'Success',
+          message: 'Location updated. Save changes to apply.',
         });
-      }
+      },
+      (err) => {
+        const messages: Record<number, string> = {
+          1: 'Location permission was denied.',
+          2: 'Location is unavailable.',
+          3: 'Timed out getting location.',
+        };
+        createNotification({
+          title: 'Error',
+          message: messages[err.code] || 'Could not get location.',
+        });
+      },
+      { timeout: 10000, maximumAge: 600000 }
     );
   };
 
@@ -130,8 +163,10 @@ export const WeatherSettings = (): JSX.Element => {
           step="any"
           lang="en-150"
         />
-        <span onClick={getLocation}>
-          <a href="#">Click to get current location</a>
+        <span>
+          <a href="#" onClick={getLocation}>
+            Click to get current location
+          </a>
         </span>
       </InputGroup>
 
@@ -148,6 +183,26 @@ export const WeatherSettings = (): JSX.Element => {
           step="any"
           lang="en-150"
         />
+      </InputGroup>
+
+      {/* VISITOR LOCATION */}
+      <InputGroup>
+        <label htmlFor="weatherUseVisitorLocation">
+          Use visitor's browser location
+        </label>
+        <select
+          id="weatherUseVisitorLocation"
+          name="weatherUseVisitorLocation"
+          onChange={(e) => inputChangeHandler(e, { isBool: true })}
+          value={formData.weatherUseVisitorLocation ? 1 : 0}
+        >
+          <option value={1}>Yes</option>
+          <option value={0}>No</option>
+        </select>
+        <span>
+          Each visitor sees weather for their own location. Requires HTTPS and
+          browser permission; otherwise the location above is used.
+        </span>
       </InputGroup>
 
       <SettingsHeadline text="Other" />
