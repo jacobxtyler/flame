@@ -43,9 +43,20 @@ docker run -p 5005:5005 -v /path/to/data:/app/data -e PASSWORD=change_me ghcr.io
 
 #### Building images
 
+Builds require Node.js 24 and use separate frontend and backend dependency
+stages. The runtime runs as UID 1000, includes only backend dependencies and
+built frontend assets, and excludes `.env` files. Supply `PASSWORD` at runtime
+or through Docker secrets; the image no longer includes a default password.
+Existing data mounts must be writable by UID 1000, including when using the
+legacy multiarch Dockerfile.
+
+Both Dockerfiles set frontend and backend version metadata from the
+`FLAME_VERSION` build argument (default `2.4.0`), without copying `.env` files.
+The backend uses this version when naming database backups.
+
 ```sh
 # build image for amd64 only
-docker build -t flame -f .docker/Dockerfile .
+docker build --pull -t flame -f .docker/Dockerfile .
 
 # build multiarch image for amd64, armv7 and arm64
 # building failed multiple times with 2GB memory usage limit so you might want to increase it
@@ -54,6 +65,46 @@ docker buildx build \
   -f .docker/Dockerfile.multiarch \
   -t flame:multiarch .
 ```
+
+#### Verifying dependency security changes
+
+Both dependency lockfiles were refreshed in October 2026. The Dockerfiles use
+`npm ci` so builds install the versions recorded in those lockfiles. Review
+and commit both lockfiles whenever updating dependency requirements.
+
+Run the following from the repository root with Node.js 24 and npm available:
+
+```sh
+npm ci
+npm ci --prefix client
+npm test
+npm run build --prefix client
+npm test --prefix client -- --watchAll=false --passWithNoTests
+npm audit --omit=dev
+npm audit --prefix client
+docker build --pull --no-cache -t flame:security -f .docker/Dockerfile .
+trivy image --scanners vuln --severity HIGH,CRITICAL --exit-code 1 flame:security
+```
+
+To refresh compatible dependency versions, run `npm update --package-lock-only`
+and `npm update --package-lock-only --prefix client`, then repeat the checks.
+Review remaining audit findings before accepting updates. Avoid blindly using
+`npm audit fix --force`: proposed fixes can downgrade Sequelize or replace
+React Scripts with a nonfunctional version.
+
+Known remaining findings include Sequelize's legacy `uuid` dependency and
+React Scripts development/build dependencies. Review upgrades to those parent
+packages separately; a successful build does not mean every audit finding is
+resolved.
+
+The frontend audit includes React Scripts build tools; scan the final image to
+establish which vulnerable packages actually ship. A clean package audit does
+not establish that the Node runtime or Alpine OS packages are clean.
+
+Smoke-test a fresh container using an isolated writable data directory and a
+runtime password. Check login, token validation, icon uploads, and Docker and
+Kubernetes discovery if enabled. Back up existing persistent data before
+deploying a rebuilt image; these checks do not require production data.
 
 #### Docker-Compose
 

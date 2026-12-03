@@ -8,7 +8,10 @@ const signToken = require('../../utils/signToken');
 const login = asyncWrapper(async (req, res, next) => {
   const { password, duration } = req.body;
 
-  const isMatch = process.env.PASSWORD == password;
+  const isMatch =
+    typeof password === 'string' &&
+    Boolean(process.env.PASSWORD) &&
+    process.env.PASSWORD === password;
 
   if (!isMatch) {
     return next(new ErrorResponse('Invalid credentials', 401));

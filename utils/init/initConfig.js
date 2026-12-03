@@ -1,16 +1,9 @@
-const { copyFile, readFile, writeFile } = require('fs/promises');
-const checkFileExists = require('../checkFileExists');
+const readConfigFile = require('../readConfigFile');
+const writeJsonAtomic = require('../writeJsonAtomic');
 const initialConfig = require('./initialConfig.json');
 
 const initConfig = async () => {
-  const configExists = await checkFileExists('data/config.json');
-
-  if (!configExists) {
-    await copyFile('utils/init/initialConfig.json', 'data/config.json');
-  }
-
-  const existingConfig = await readFile('data/config.json', 'utf-8');
-  const parsedConfig = JSON.parse(existingConfig);
+  const parsedConfig = await readConfigFile();
 
   // Add new config pairs if necessary
   for (let key in initialConfig) {
@@ -19,7 +12,7 @@ const initConfig = async () => {
     }
   }
 
-  await writeFile('data/config.json', JSON.stringify(parsedConfig));
+  await writeJsonAtomic('data/config.json', parsedConfig);
 };
 
 module.exports = initConfig;

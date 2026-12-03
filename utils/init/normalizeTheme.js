@@ -1,9 +1,10 @@
-const { readFile, writeFile } = require('fs/promises');
+const { readFile } = require('fs/promises');
+const readConfigFile = require('../readConfigFile');
+const writeJsonAtomic = require('../writeJsonAtomic');
 
 const normalizeTheme = async () => {
   // open main config file
-  const configFile = await readFile('data/config.json', 'utf8');
-  const config = JSON.parse(configFile);
+  const config = await readConfigFile();
 
   // open default themes file
   const themesFile = await readFile('utils/init/themes.json', 'utf8');
@@ -18,10 +19,10 @@ const normalizeTheme = async () => {
     const { primary: p, accent: a, background: b } = theme.colors;
     const normalizedTheme = `${p};${a};${b}`;
 
-    await writeFile(
-      'data/config.json',
-      JSON.stringify({ ...config, defaultTheme: normalizedTheme })
-    );
+    await writeJsonAtomic('data/config.json', {
+      ...config,
+      defaultTheme: normalizedTheme,
+    });
   }
 };
 
