@@ -1,0 +1,23 @@
+services:
+  flame:
+    build: ./
+    image: local/flame:security
+    pull_policy: never
+    container_name: flame
+    volumes:
+      - ./data:/app/data
+      # - /var/run/docker.sock:/var/run/docker.sock # optional but required for Docker integration
+    expose:
+      - 5005
+    # secrets:
+      # - password # optional but required for (1)
+    environment:
+      - PASSWORD=${PASSWORD}
+      # - PASSWORD_FILE=/run/secrets/password # optional but required for (1)
+    restart: unless-stopped
+    networks:
+        - npmplus
+
+networks:
+  npmplus:
+    external: true

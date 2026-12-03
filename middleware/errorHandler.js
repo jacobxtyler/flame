@@ -6,12 +6,7 @@ const errorHandler = (err, req, res, next) => {
   let error = { ...err };
   error.message = err.message;
 
-  // if (error.errors[0].type === 'unique violation') {
-  //   const msg = error.errors[0].message;
-  //   error = new ErrorResponse(`Field ${msg}`, 400);
-  // }
-
-  logger.log(error.message.split(',')[0], 'ERROR');
+  logger.log(String(error.message || 'Server Error').split(',')[0], 'ERROR');
 
   if (process.env.NODE_ENV == 'development') {
     console.log(err);

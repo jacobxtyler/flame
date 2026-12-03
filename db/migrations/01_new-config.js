@@ -1,4 +1,5 @@
-const { readFile, writeFile, copyFile } = require('fs/promises');
+const { readFile, copyFile } = require('fs/promises');
+const writeJsonAtomic = require('../../utils/writeJsonAtomic');
 const Config = require('../../models/Config');
 
 const up = async (query) => {
@@ -23,8 +24,7 @@ const up = async (query) => {
     parsedNewConfig[key] = newValue;
   }
 
-  const newConfig = JSON.stringify(parsedNewConfig);
-  await writeFile('data/config.json', newConfig);
+  await writeJsonAtomic('data/config.json', parsedNewConfig);
 
   await query.dropTable('config');
 };

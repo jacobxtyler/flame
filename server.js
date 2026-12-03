@@ -23,7 +23,7 @@ const logger = new Logger();
   // Init app
   await initApp();
   await connectDB();
-  await associateModels();  
+  await associateModels();
   await jobs();
 
   // Load apps to create/update apps from integrations (Docker, Kubernetes, etc.)
@@ -42,4 +42,7 @@ const logger = new Logger();
       `Server is running on port ${PORT} in ${process.env.NODE_ENV} mode`
     );
   });
-})();
+})().catch((err) => {
+  logger.log(`Startup failed: ${err.stack || err.message}`, 'ERROR');
+  process.exit(1);
+});

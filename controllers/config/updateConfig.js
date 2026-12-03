@@ -1,6 +1,6 @@
 const asyncWrapper = require('../../middleware/asyncWrapper');
 const loadConfig = require('../../utils/loadConfig');
-const { writeFile } = require('fs/promises');
+const writeJsonAtomic = require('../../utils/writeJsonAtomic');
 
 // @desc      Update config
 // @route     PUT /api/config/
@@ -13,7 +13,7 @@ const updateConfig = asyncWrapper(async (req, res, next) => {
     ...req.body,
   };
 
-  await writeFile('data/config.json', JSON.stringify(newConfig));
+  await writeJsonAtomic('data/config.json', newConfig);
 
   res.status(200).send({
     success: true,
