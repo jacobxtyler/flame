@@ -83,7 +83,7 @@ export const App = (): JSX.Element => {
           <Route path="/settings/*" element={<Settings/>} />
           <Route path="/applications" element={<Apps searching={false}/>} />
           <Route path="/bookmarks" element={<Bookmarks searching={false}/>} />
-          <Route element={<NotFound/>} />
+          <Route path="*" element={<NotFound/>} />
         </Routes>
       </BrowserRouter>
       <NotificationCenter />

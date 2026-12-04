@@ -1,4 +1,4 @@
-# Keep this legacy entry point identical to .docker/Dockerfile.
+# Keep this legacy entry point identical to Dockerfile.
 ARG FLAME_VERSION=2.4.0
 
 FROM node:24-alpine AS frontend

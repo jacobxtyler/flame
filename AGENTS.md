@@ -4,7 +4,7 @@
 
 Flame is a self-hosted start page with an Express backend and React/Redux TypeScript frontend. `server.js` starts the API and WebSockets; `api.js` connects routes. Backend code lives in `routes/`, `controllers/`, `middleware/`, `models/`, and `utils/`. SQLite setup and migrations live in `db/`; runtime data belongs in `data/`.
 
-Frontend code lives in `client/src/`, with components in `components/`, Redux logic in `store/`, and shared interfaces in `interfaces/`. Static assets live in `client/public/`. Backend regression tests live in `tests/`. Container definitions are in `.docker/`; Kubernetes manifests are in `k8s/`.
+Frontend code lives in `client/src/`, with components in `components/`, Redux logic in `store/`, and shared interfaces in `interfaces/`. Static assets live in `client/public/`. Backend regression tests live in `tests/`. Container definitions (`Dockerfile`, `Dockerfile.multiarch`, `Dockerfile.dev`, `docker-compose.yml`) are in the repository root; Kubernetes manifests are in `k8s/`.
 
 ## Build, Test, and Development Commands
 
@@ -18,7 +18,7 @@ Use Node.js 24, as specified in the README.
 - `npm test`: run backend regression tests.
 - `npm test --prefix client -- --watchAll=false --passWithNoTests`: run frontend tests without watch mode.
 
-The README documents stale lockfiles after dependency security updates. Follow its regeneration procedure before relying on `npm ci`; commit both refreshed lockfiles when updating dependencies.
+The README documents the dependency security verification procedure, including the npm `overrides` and pins in both `package.json` files and the known remaining React Scripts advisories. Never run `npm audit fix --force`; commit both refreshed lockfiles when updating dependencies. Node is not required on the host: npm commands can run in a `node:24-alpine` container with the repository mounted.
 
 ## Coding Style & Naming Conventions
 
