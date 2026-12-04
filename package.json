@@ -18,7 +18,7 @@
   "author": "",
   "license": "ISC",
   "dependencies": {
-    "@kubernetes/client-node": "^1.4.0",
+    "@kubernetes/client-node": "^2.0.2",
     "axios": "^1.22.0",
     "docker-secret": "^1.2.4",
     "dotenv": "^10.0.0",
