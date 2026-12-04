@@ -56,19 +56,19 @@ The backend uses this version when naming database backups.
 
 ```sh
 # build image for amd64 only
-docker build --pull -t flame -f .docker/Dockerfile .
+docker build --pull -t flame -f Dockerfile .
 
 # build multiarch image for amd64, armv7 and arm64
 # building failed multiple times with 2GB memory usage limit so you might want to increase it
 docker buildx build \
   --platform linux/arm/v7,linux/arm64,linux/amd64 \
-  -f .docker/Dockerfile.multiarch \
+  -f Dockerfile.multiarch \
   -t flame:multiarch .
 ```
 
 #### Verifying dependency security changes
 
-Both dependency lockfiles were refreshed in October 2026. The Dockerfiles use
+Both dependency lockfiles were refreshed in December 2026. The Dockerfiles use
 `npm ci` so builds install the versions recorded in those lockfiles. Review
 and commit both lockfiles whenever updating dependency requirements.
 
@@ -82,7 +82,7 @@ npm run build --prefix client
 npm test --prefix client -- --watchAll=false --passWithNoTests
 npm audit --omit=dev
 npm audit --prefix client
-docker build --pull --no-cache -t flame:security -f .docker/Dockerfile .
+docker build --pull --no-cache -t flame:security -f Dockerfile .
 trivy image --scanners vuln --severity HIGH,CRITICAL --exit-code 1 flame:security
 ```
 
@@ -92,10 +92,22 @@ Review remaining audit findings before accepting updates. Avoid blindly using
 `npm audit fix --force`: proposed fixes can downgrade Sequelize or replace
 React Scripts with a nonfunctional version.
 
-Known remaining findings include Sequelize's legacy `uuid` dependency and
-React Scripts development/build dependencies. Review upgrades to those parent
-packages separately; a successful build does not mean every audit finding is
-resolved.
+Some advisories have no in-range fix and are resolved with npm `overrides`:
+
+- Backend: `tar` (via `sqlite3`/`node-gyp`) and Sequelize's `uuid`.
+- Client: `nth-check`, `serialize-javascript`, `websocket-driver`,
+  `resolve-url-loader`, `@tootallnate/once` and SockJS's `uuid`, all
+  transitive dependencies of React Scripts.
+
+`nodemon` is pinned to 3.1.11 because later 3.x releases pull in a vulnerable
+`minimatch`; unpin it once a fixed release is available. Remove an override
+once its parent package depends on a patched version.
+
+Known remaining findings are in React Scripts' development server
+(`webpack-dev-server`, `webpack-dev-middleware`) and SVG build tooling
+(`svgo`, `@svgr/webpack`). They do not ship in the production bundle and can
+only be cleared by migrating away from Create React App. A successful build
+does not mean every audit finding is resolved.
 
 The frontend audit includes React Scripts build tools; scan the final image to
 establish which vulnerable packages actually ship. A clean package audit does

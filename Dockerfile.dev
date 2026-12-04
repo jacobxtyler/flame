@@ -1,25 +1,27 @@
-FROM node:lts-alpine as build-front
+FROM node:24-alpine AS build-front
 
-RUN apk add --no-cache curl
+WORKDIR /app/client
 
-WORKDIR /app
+COPY ./client/package*.json ./
+RUN npm ci --include=dev
 
-COPY ./client .
+COPY ./client ./
+RUN npm run build
 
-RUN npm install --production \
-    && npm run build
+FROM node:24-alpine
 
-FROM node:lts-alpine
+RUN apk upgrade --no-cache \
+    && apk add --no-cache python3 make g++
 
 WORKDIR /app
 
 RUN mkdir -p ./public
 
-COPY --from=build-front /app/build/ ./public
+COPY --from=build-front /app/client/build/ ./public
 
 COPY package*.json ./
 
-RUN npm install
+RUN npm ci
 
 COPY . .
 
