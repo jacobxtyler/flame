@@ -145,6 +145,18 @@ secrets:
     file: /path/to/secrets/password
 ```
 
+##### Reverse proxy and rate limiting
+
+Flame limits requests per client address: login attempts (`POST /api/auth`) are limited to 10 failed attempts per 15 minutes (successful logins are not counted), and all other requests (API, static files and the web page) to 1000 per minute. Exceeding a limit returns HTTP 429.
+
+When Flame runs behind a reverse proxy, every request appears to come from the proxy, so all users would share one limit. Set `TRUST_PROXY` so the real client address is taken from `X-Forwarded-For`. It is passed to Express' `trust proxy` setting and accepts:
+
+- a number of proxy hops, e.g. `1` for a single reverse proxy
+- `true` or `false` (`true` trusts any `X-Forwarded-For` value, so clients can spoof their address; prefer a hop count or address list)
+- a comma-separated list of IPs/subnets to trust, e.g. `172.18.0.0/16,loopback`
+
+If unset, the Express default is used (the direct connection address). Do not set it when Flame is exposed directly.
+
 ##### Docker Secrets
 
 All environment variables can be overwritten by appending `_FILE` to the variable value. For example, you can use `PASSWORD_FILE` to pass through a docker secret instead of `PASSWORD`. If both `PASSWORD` and `PASSWORD_FILE` are set, the docker secret will take precedent.

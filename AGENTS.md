@@ -18,7 +18,7 @@ Use Node.js 24, as specified in the README.
 - `npm test`: run backend regression tests.
 - `npm test --prefix client -- --watchAll=false --passWithNoTests`: run frontend tests without watch mode.
 
-The README documents the dependency security verification procedure, including the npm `overrides` and pins in both `package.json` files and the known remaining React Scripts advisories. Never run `npm audit fix --force`; commit both refreshed lockfiles when updating dependencies. Node is not required on the host: npm commands can run in a `node:24-alpine` container with the repository mounted.
+Behind a reverse proxy, `TRUST_PROXY` controls the client address used for rate limiting (see README). The README documents the dependency security verification procedure, including the npm `overrides` and pins in both `package.json` files and the known remaining React Scripts advisories. Never run `npm audit fix --force`; commit both refreshed lockfiles when updating dependencies. Node is not required on the host: npm commands can run in a `node:24-alpine` container with the repository mounted.
 
 ## Coding Style & Naming Conventions
 

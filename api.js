@@ -1,8 +1,19 @@
 const { join } = require('path');
 const express = require('express');
 const { errorHandler } = require('./middleware');
+const { globalLimiter } = require('./middleware/rateLimit');
+const parseTrustProxy = require('./utils/parseTrustProxy');
 
 const api = express();
+
+// Behind a reverse proxy, set TRUST_PROXY so req.ip is the real client address
+const trustProxy = parseTrustProxy(process.env.TRUST_PROXY);
+if (trustProxy !== undefined) {
+  api.set('trust proxy', trustProxy);
+}
+
+// Rate limiting (API, static files and index.html)
+api.use(globalLimiter);
 
 // Static files
 api.use(express.static(join(__dirname, 'public')));
