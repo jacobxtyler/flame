@@ -1,0 +1,60 @@
+version: 2
+
+updates:
+  # Backend
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+    open-pull-requests-limit: 5
+    groups:
+      backend-minor-patch:
+        update-types: [minor, patch]
+    ignore:
+      # Pinned to 3.1.11: later 3.x releases pull in a vulnerable minimatch.
+      # Remove once a fixed nodemon release is available (see README).
+      - dependency-name: nodemon
+
+  # Frontend
+  - package-ecosystem: npm
+    directory: /client
+    schedule:
+      interval: weekly
+      day: monday
+    open-pull-requests-limit: 5
+    groups:
+      client-minor-patch:
+        update-types: [minor, patch]
+    ignore:
+      # Majors that require code or tooling migrations are handled manually.
+      - dependency-name: react-scripts
+        update-types: ['version-update:semver-major']
+      - dependency-name: react
+        update-types: ['version-update:semver-major']
+      - dependency-name: react-dom
+        update-types: ['version-update:semver-major']
+      - dependency-name: '@types/react*'
+        update-types: ['version-update:semver-major']
+      - dependency-name: typescript
+        update-types: ['version-update:semver-major']
+
+  # Base images in Dockerfile, Dockerfile.multiarch and Dockerfile.dev
+  - package-ecosystem: docker
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+    ignore:
+      # Stay on the Node LTS line; move to the next LTS deliberately.
+      - dependency-name: node
+        update-types: ['version-update:semver-major']
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+    groups:
+      github-actions:
+        patterns: ['*']
