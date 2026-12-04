@@ -21,7 +21,7 @@
     "@kubernetes/client-node": "^1.4.0",
     "axios": "^1.22.0",
     "docker-secret": "^1.2.4",
-    "dotenv": "^10.0.0",
+    "dotenv": "^18.0.10",
     "express": "^4.22.3",
     "express-rate-limit": "^8.7.5",
     "jsonwebtoken": "^9.0.3",
